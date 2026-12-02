@@ -227,6 +227,47 @@ Do not call the domain migration complete until old apex and `www`, HTTP and
 HTTPS, representative paths, query preservation, unknown-path behavior, TLS,
 mail continuity, and Search Console checks all have retained evidence.
 
+## 6. Production surface and marketing routes
+
+Tracks issue #77. The bullets below are the engineering observation from
+2026-10-30 and stay as that point-in-time record. The table records Dongpin's
+decisions of 2026-12-02 (Asia/Taipei). Recording them does not change
+production, DNS, environment variables, or any launch gate.
+
+- `www.helpmath.ai` (the apex redirects to it with a 308) is served by the
+  Vercel project `helpmath-web` (`prj_q3v5Ue0zCL1T9rzTFD21KpNc5tzu`).
+  - That project now builds `HUDongpin/help-math-2-0-workbench` (`apps/web`),
+    not this repository.
+  - On 2026-10-30 the live `x-helpmath-git-commit-sha` header was
+    `cff09fae404a37ef10a93b6f323231ccb2eb0b3f` (workbench PR #29).
+  - The section 4 "Current deployed application observation" from 2026-07-23
+    therefore no longer describes production. It stays as historical
+    evidence.
+- This repository's marketing routes return `404` on production: `/about`,
+  `/research`, `/contact` and `/demos` were checked. `helpmath-web.vercel.app`
+  also returns `404`.
+- Production serves the learning platform plus the draft Privacy and Terms
+  pages.
+  - `POST /api/contact` fails closed.
+  - Robots observed on 2026-10-30: `robots.txt` was `Disallow: /`, and pages
+    sent `noindex`. That observation is not a decision to close indexing.
+- Workbench `main` has merged indexing for `www` only (workbench PR #36). On
+  2026-10-30 every Production deployment of workbench `main` had failed since
+  2026-10-20, so that change was not live yet. That note is historical.
+  It is not a decision to close indexing.
+- Draft PR #60 calls this repository the sole authorized production source and
+  the workbench Preview-only. That claim is outdated. The observed deployment
+  is the reverse, and this record does not implement #60's production-source
+  switch.
+- All five launch gates in `config/launch-gates.json` remain `holding`.
+
+| Decision | Owner answer or evidence reference | Approved by / date |
+| --- | --- | --- |
+| Public surface of `www.helpmath.ai` until the gates unlock: the learning platform only, this marketing site, or both (and how they combine) | Production public surface is the learning platform plus draft legal pages (Privacy/Terms may remain draft/noindex). | Dongpin / 2026-12-02 (Asia/Taipei) |
+| Whether Research, Contact and Demos wait for `productionLaunch` and draft PR #60, or move to the learning platform or a subdomain | Marketing routes such as About, Research, Contact, and Demos stay unpublished / 404 until launch gates are separately opened. This is intentional, not a misconfiguration. | Dongpin / 2026-12-02 (Asia/Taipei) |
+| What to align now: outbound messaging, README, and sitemap-metadata expectations (`lib/sitemap-metadata.ts` `STATIC_SITEMAP_PAGES`) | Search indexing on `www.helpmath.ai` is already open, per Dongpin's earlier decision and the workbench implementation (HUDongpin/help-math-2-0-workbench#36). Do not close indexing again. `/library` is a workbench route and stays 404; docs must not describe it as a live public catalog. | Dongpin / 2026-12-02 (Asia/Taipei) |
+| Disposition of draft PR #60's "sole authorized production source" claim | The claim is outdated. Do not implement #60's production-source switch. `www.helpmath.ai` is served from `HUDongpin/help-math-2-0-workbench` `main` (auto-deploy). This repository is not the current production app. | Dongpin / 2026-12-02 (Asia/Taipei) |
+
 ## Final authorization
 
 | Gate | Approver | Date | Evidence reference |
